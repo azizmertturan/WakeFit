@@ -1,0 +1,60 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WakeFit</title><link rel="stylesheet" href="style.css">
+<main>
+<header><b><i>W</i> WakeFit</b><button id="pair">▣ &nbsp; Dizüstü</button></header>
+<section id="home">
+<div id="list">
+<div class="hero">
+<svg viewBox="0 0 360 164"><defs><linearGradient id="sun" x2="0" y2="55%"><stop stop-color="#ce6135"/><stop offset="1" stop-color="#ff663a" stop-opacity=".04"/></linearGradient></defs>
+<circle cx="180" cy="196" r="159" fill="none" stroke="#fa976f" stroke-width="7" stroke-dasharray="1 10"/>
+<circle cx="180" cy="196" r="140" fill="url(#sun)"/></svg>
+<small id="up">SIRADAKİ ALARM</small><div id="nextClock">—</div><div id="until"></div></div>
+<div class="row"><h2>Alarmlarım</h2><button id="add">＋ Alarm ekle</button></div>
+<div id="rows"></div>
+<p id="note" role="status"></p>
+<button class="second" id="quick">▷ &nbsp; Hareketleri dene</button>
+<div class="row" id="prefs"><button id="settings">Uygulama izinleri</button><button id="full">Tam ekran izni</button></div>
+<div id="history"></div></div>
+<div id="edit" hidden>
+<div class="row" id="editTop"><button id="cancel">‹ Geri</button><b id="editLabel">Yeni alarm</b><button id="topSave">Kaydet</button></div>
+<div class="hero">
+<svg viewBox="0 0 360 164"><defs><linearGradient id="sun" x2="0" y2="55%"><stop stop-color="#ce6135"/><stop offset="1" stop-color="#ff663a" stop-opacity=".04"/></linearGradient></defs>
+<circle cx="180" cy="196" r="159" fill="none" stroke="#fa976f" stroke-width="7" stroke-dasharray="1 10"/>
+<circle cx="180" cy="196" r="140" fill="url(#sun)"/></svg>
+<small id="day">UYANMA SAATİ</small><label><span id="clock">07:30</span><input type="time" id="time" aria-label="Alarm saati" value="07:30"></label>
+<div id="when"></div></div>
+<div id="schedule">
+<div class="row"><h2>Tekrar</h2><span id="repeat"></span></div>
+<div id="days"></div><div id="presets"></div>
+<div class="row sound"><button id="pick"><span>♫ &nbsp; Alarm müziği</span><b id="song"></b></button><button id="listen" aria-label="Müziği dinle">▷ Dinle</button></div>
+<button id="default" hidden>Varsayılan sese dön</button>
+</div>
+<div class="row"><h2>Sabah görevin</h2><button id="shuffle">⤨ &nbsp; Rastgele</button></div>
+<div id="choices"></div>
+<div class="row"><b>Tekrar sayısı</b><div class="step"><button id="minus">−</button><strong id="num">3</strong><button id="plus">+</button></div></div>
+<p id="tip"></p>
+<button class="primary" id="arm">Alarmı kaydet</button>
+<button class="second" id="test">▷ &nbsp; Hemen dene</button>
+<p id="msg"></p>
+<button id="remove" class="stop">Alarmı sil</button></div>
+<dialog id="soundMenu"><h2>Alarm müziği</h2>
+<button class="primary" id="musicFile">♫ &nbsp; Dosyalardan müzik seç</button>
+<button class="second" id="systemTone">Telefonun alarm sesleri</button>
+<p>En fazla 50 MB boyutunda bir ses dosyası seçebilirsin. Seçtiğin müzik bu cihazda saklanır.</p>
+<button id="dismissSound">Vazgeç</button></dialog>
+<dialog id="confirm"><h2>Alarm silinsin mi?</h2><p id="removeName"></p><div class="row"><button id="no">Vazgeç</button><button id="yes">Sil</button></div></dialog>
+</section>
+<section id="live" hidden>
+<div class="row"><h2 id="title"></h2><strong id="count"></strong></div>
+<progress id="bar" max="3" value="0"></progress>
+<div class="video"><video muted playsinline autoplay></video><canvas id="skeleton"></canvas><canvas id="mask" width="80" height="60"></canvas><span id="stats"></span></div>
+<div class="assist"><button id="demo" aria-label="Hareket örneğini büyüt"><canvas id="coach" width="240" height="284"></canvas><span id="phase"></span></button><div><small>HAREKET REHBERİ</small><h2 id="cue">Kamera hazırlanıyor…</h2><p id="help"></p></div></div>
+<button id="retry" class="second" hidden>Kamerayı yeniden aç</button>
+<button id="end" class="stop">Acil durdur</button></section>
+<section id="done" hidden><div class="medal">✓</div><small>GÖREV TAMAMLANDI</small><h1>Günaydın!</h1><p id="summary"></p><button id="back" class="primary">Ana ekrana dön</button></section>
+<dialog id="dialog"><h2>Dizüstüne bağlan</h2><p>Aynı özel Wi-Fi ağına bağlan. Bilgisayarda Başlat.cmd dosyasını aç. Paneldeki adresi ve kodu gir.</p>
+<label>Bilgisayar IP adresi<input id="host" placeholder="192.168.1.4" inputmode="decimal"></label>
+<label>6 haneli kod<input id="pin" maxlength="6" inputmode="numeric"></label>
+<p>Görev sırasında poz noktaları, ikili hareket maskesi ve sayaç yerel ağda şifresiz paylaşılır. Kamera videosu gönderilmez.</p>
+<button class="primary" id="save">Bağlantıyı dene</button><button id="unlink" class="second">Bağlantıyı kaldır</button><button id="close">Kapat</button></dialog>
+</main><script type="module" src="app.mjs"></script></html>

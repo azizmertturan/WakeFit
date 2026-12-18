@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.task binary
+*.wasm binary
+*.wav binary
+*.png binary
+# Keep bundled third-party bytes unchanged.
+assets/vision_bundle.mjs -text
+assets/wasm/*.js -text

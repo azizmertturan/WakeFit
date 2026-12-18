@@ -1,0 +1,48 @@
+# Python ve yerel bağımlılıklar
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyd
+desktop/packages/
+.pytest_cache/
+node_modules/
+
+# Android, Java ve paket çıktıları
+build/
+test-out/
+out/
+.gradle/
+*.class
+*.dex
+*.apk
+*.aab
+*.idsig
+*.zip
+local.properties
+
+# İmza anahtarları ve yerel yapılandırma
+*.jks
+*.keystore
+*.pass
+*.pem
+*.p12
+*.key
+.env
+.env.*
+key.properties
+keystore.properties
+secrets.*
+
+# Kişisel kayıtlar ve çalışma ortamı
+recordings/
+captures/
+*.mp4
+*.webm
+*.mp3
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
