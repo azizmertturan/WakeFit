@@ -85,3 +85,37 @@ node tests/counter.mjs
 [Bu test](tests/counter.mjs) ek npm paketi gerektirmez. Yapay eklem konumlarıyla dört egzersizin tam döngülerini, hedefte beklemeyi, poz kaybını ve hareketsiz kareleri sınar. Başarı durumunda OK 0 ile OK 3 arasındaki dört sonuç görülür. Karanlık ortam, kamera açısı ve kadraja giren başka bir kişi sonucu etkileyebilir. Testler gerçek bir kullanıcı grubunda doğruluk ölçümü değildir.
 
 **Model ve lisans.** [MediaPipe Tasks Vision paketi](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304) için [Apache 2.0 metni](LICENSE-Apache.txt) ve [Pose Landmarker Lite model kaynağı](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) verilmiştir.
+
+## 2. OpenCV ile hareket analizi
+
+Webcam denemesinde görülen maske, son iki karede hangi piksellerin değiştiğini gösterir. Bilgisayar paneli bu maskeyi temizler ve hareketli bölgeleri birbirinden ayırır. Tek piksel gürültüsünün ayrı bir bölge gibi sayılmasını önlemek, bu adımın amaçlarından biridir.
+
+### Panelin kurulumu
+
+Windows'ta proje kökünden **Başlat.cmd** dosyasını açın. İlk çalıştırmada betik bir sanal ortam oluşturur ve eksik Python paketlerini yükler. Aynı işlemleri elle yapmak için PowerShell'de şu komutları çalıştırın.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe desktop\server.py
+```
+
+[Paneli açın](http://127.0.0.1:8765/). **Webcam ile dene** bağlantısı birinci bölümdeki denemeyi ayrı sekmede çalıştırır. Bu sekme otomatik olarak panele veri göndermez. Panel canlı veriyi telefon istemcisinden bekler. Telefon olmadan görüntü işleme işlemlerini aşağıdaki Python testleriyle doğrulayabilirsiniz.
+
+### Kütüphaneler ve maske işleme
+
+[requirements.txt](requirements.txt) iki bağımlılığı sabitler. NumPy 2.2.6 piksel matrislerini oluşturur. opencv-python-headless 4.11.0.86 eşikleme, morfolojik filtreleme, kontur analizi, PNG kodlama ve QR üretimi sağlar. Python'un http.server ve threading modülleri yerel sunucuda kullanılır. [Panel arayüzü](desktop/panel.html) sonuçları tarayıcıda çizer.
+
+[desktop/server.py](desktop/server.py) içindeki `process()`, Base64 olarak taşınan maskeyi NumPy ile 60 satır ve 80 sütuna dönüştürür. OpenCV'de 127 ile ikili eşikleme, 3 × 3 eliptik çekirdekle önce açma ve ardından kapama uygulanır. Açma küçük gürültüleri azaltır, kapama küçük boşlukları doldurur. Dış konturlar `RETR_EXTERNAL` ve `CHAIN_APPROX_SIMPLE` ile bulunur. Panel, konturlu PNG'yi, temiz maskenin doluluk yüzdesini, kontur sayısını, iskeleti ve hareket grafiğini gösterir.
+
+Telefonun hareket yüzdesi ham maskeden, panelin yüzdesi temizlenmiş maskeden gelir. Bu iki sayının farklı olması beklenebilir. Kontur sayısı egzersiz tekrarı veya kişi sayısı değildir.
+
+### Maske testleri
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+[Beş test](tests/test_panel.py) gürültü temizleme, iki ayrı bölgenin korunması, eşik değerleri, hatalı matris boyutu ve geçersiz poz verilerini sınar. Örneğin iki adet 10 × 10 piksel bloğundaki küçük bir boşluk doldurulurken köşeler temizlenir. Sonuçta 192 beyaz piksel kalır. Bu, 4.800 piksellik görüntüde %4 hareket alanı ve iki dış kontur demektir.
+
+Paneli güvenilir bir özel ağda çalıştırın. Yerel HTTP üzerinden aktarılan veriler şifrelenmez. İşiniz bitince sunucuyu Ctrl+C ile durdurun.

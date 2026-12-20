@@ -1,0 +1,39 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>WakeFit • Hareket laboratuvarı</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;background:#101316;color:#f8f8f6;max-width:1170px;margin:auto;padding:3vw}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}i{background:#c6fa5a;color:#111;padding:4px 10px;border-radius:12px}h2{letter-spacing:-1px}a,button{padding:13px 18px;background:#c6fa5a;color:#111;border-radius:14px;text-decoration:none;font-weight:bold}small{color:#aab4b5;letter-spacing:1.6px}section,article{background:#1c2125;border-radius:23px;padding:23px;margin:14px 0}section{justify-content:start;gap:5%}strong{display:block;font-size:25px;margin-top:5px}#pin,#score{color:#c6fa5a}main{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}article{margin:4px 0}canvas{width:100%;background:radial-gradient(#34403f 1px,transparent 1px) 0 0/20px 20px}img#mask:not([src]){visibility:hidden}img{image-rendering:pixelated;border-radius:10px}#mask{width:100%;background:#111;aspect-ratio:4/3;display:block;margin:20px auto}p{color:#adb6b8;line-height:1.6}#badge{color:#ffaf78}#chart{height:65px}h1{font-size:27px;margin:0} @media(max-width:800px){main{display:block}section{flex-wrap:wrap}}
+</style>
+<header><h2><i>W</i> WakeFit &nbsp; / &nbsp; Hareket laboratuvarı</h2><a href="/index.html" target="_blank">Webcam ile dene ↗</a></header>
+<section><img id="qr" hidden width="110" alt="APK indir"><div><small>01 / TELEFONA KUR</small><p id="install">Telefon olmadan da<br>webcam ile deneyebilirsin.</p></div><div><small>02 / DİZÜSTÜ ADRESİ</small><strong id="ip"></strong></div><div><small>BAĞLANTI KODU</small><strong id="pin"></strong></div><div id="badge">Bekleniyor</div></section>
+<main><article><div class="row"><h1 id="name">Kamera bekleniyor</h1><strong id="score">—</strong></div>
+<canvas id="pose" width="640" height="440"></canvas><p id="info">Telefonda Dizüstü’ne dokun. Adresi ve kodu girip Hareketleri dene’ye dokun.</p>
+</article><article><small>OPENCV / HAREKET MASKESİ</small><div style="position:relative"><p id="idle" style="position:absolute;top:38%;text-align:center;width:100%">Hareket verisi bekleniyor</p><img id="mask" alt=""></div><div class="row"><b id="area">Alan —</b><b id="regions">Kontur —</b></div><canvas width="400" height="80" id="chart"></canvas></article></main>
+<p>Kare farkı → Eşikleme → Açma ve kapama → Konturlar &nbsp; · &nbsp; Kamera görüntüsü telefonda kalır. Yalnızca güvenilir özel ağda kullan.</p>
+<script type="module">
+import {links,names} from '/engine.mjs'
+const $=id=>document.getElementById(id),ctx=$('pose').getContext('2d'),g=$('chart').getContext('2d'),hist=[]
+let last=0
+async function poll(){
+ try{
+ const d=await (await fetch('/state')).json()
+ $('qr').hidden=!d.hasApk
+ if(d.hasApk&&!$('qr').hasAttribute('src'))$('qr').src='/qr'
+ $('install').textContent=d.hasApk?'APK için aynı ağda QR kodu okut.':'APK yok. Webcam ile deneyebilirsin.'
+ $('ip').textContent=d.ip;$('pin').textContent=d.pin
+ const online=d.age<5||d.status==='done'&&d.age<12
+ $('badge').textContent=online?'● Telefon bağlı':'○ Bağlantı bekleniyor'
+ document.getElementById("idle").hidden=!!(online&&d.points);if(!online||!d.points){if(last){ctx.clearRect(0,0,640,440);$('name').textContent='Görev bekleniyor';$('score').textContent='—';$('mask').removeAttribute('src');$('regions').textContent='Kontur —';$('area').textContent='Alan —';hist.length=0;g.clearRect(0,0,400,80);$('info').textContent='Telefonda yeni bir görev başlat.';last=0}return}
+ if(last===d.ts)return;last=d.ts
+ $('name').textContent=names[d.kind]+(d.status==='done'?' ✓':'');$('score').textContent=d.reps+' / '+d.goal
+ $('mask').src='data:image/png;base64,'+d.image;$('area').textContent='Alan %'+d.motion;$('regions').textContent=d.regions+' kontur'
+ $('info').textContent=(d.angle?'Diz açısı '+d.angle+' · ':'')+(d.points.length?'Poz algılandı':'Kadraja gir')
+ ctx.clearRect(0,0,640,440)
+ let w=Math.min(640,440*d.ratio),h=w/d.ratio
+ let p=d.points.map(([x,y,v])=>[320+(.5-x)*w,220+(y-.5)*h,v])
+ for(const [i,j] of links){if(!p[i]||p[i][2]<.5||p[j][2]<.5)continue
+ ctx.strokeStyle='#c6fa5a';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...p[i]);ctx.lineTo(...p[j]);ctx.stroke()}
+ for(const [x,y,v] of p.slice(11,29)){if(v>.5){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}}
+ hist.push(d.motion);if(hist.length>80)hist.shift()
+ g.clearRect(0,0,400,80);g.strokeStyle='#ffaf78';g.lineWidth=2;g.beginPath();hist.forEach((v,i)=>g.lineTo(i*5,78-Math.min(76,v*2)));g.stroke()
+ }catch{$('badge').textContent='Panel bağlantısı kesildi'}finally{setTimeout(poll,220)}
+}poll()
+</script></html>
