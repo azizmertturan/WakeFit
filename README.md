@@ -119,3 +119,96 @@ Telefonun hareket yüzdesi ham maskeden, panelin yüzdesi temizlenmiş maskeden 
 [Beş test](tests/test_panel.py) gürültü temizleme, iki ayrı bölgenin korunması, eşik değerleri, hatalı matris boyutu ve geçersiz poz verilerini sınar. Örneğin iki adet 10 × 10 piksel bloğundaki küçük bir boşluk doldurulurken köşeler temizlenir. Sonuçta 192 beyaz piksel kalır. Bu, 4.800 piksellik görüntüde %4 hareket alanı ve iki dış kontur demektir.
 
 Paneli güvenilir bir özel ağda çalıştırın. Yerel HTTP üzerinden aktarılan veriler şifrelenmez. İşiniz bitince sunucuyu Ctrl+C ile durdurun.
+
+## 3. Android alarmı ve telefon entegrasyonu
+
+Android uygulaması, kamera ve sayaç modülünü zamanlanmış bir alarm görevine bağlar. Telefon, bilgisayar paneline bağlanmadan da egzersizi değerlendirebilir. Hedef tamamlandığında uygulama alarmı durdurur veya sırada başka bir görev varsa ona geçer.
+
+<p align="center">
+  <img src="docs/Onizleme.png" width="255" alt="İki örnek alarm içeren liste">
+  <img src="docs/Alarm-Ayarlari.png" width="255" alt="Hafta içi için squat ve müzik seçimi">
+</p>
+
+*Örnek verili arayüz önizlemeleri. Gerçek telefon testinin sonuçları aşağıdaki test kapsamından ayrı değerlendirilmelidir.*
+
+### Android teknolojileri ve çalışma mantığı
+
+Java ve Android SDK ile geliştirilen uygulama, HTML ve JavaScript arayüzünü WebView içinde açar. [AndroidManifest.xml](AndroidManifest.xml) servisleri, alıcıları ve izinleri tanımlar. [Sounds.java](src/Sounds.java) seçilen seslerin okunmasını ve MediaPlayer üzerinden oynatılmasını sağlar. [build.py](build.py) derleme araçlarını Python üzerinden çağırır.
+
+- **Android katmanı** alarm listesini cihazda saklar. [Plan.java](src/Plan.java) yerel saat ve gün maskesinden sonraki zamanı hesaplar. Pazartesi ilk bittir, sıfır maskesi bir kez çalan alarmdır. [Bell.java](src/Bell.java) Android AlarmManager ile en yakın zamanı kurar ve tetiklenince sıradakini hesaplar.
+- **Alarm hizmeti** [Ring.java](src/Ring.java) bildirimi, döngüsel sesi ve çakışan görevlerin sırasını yönetir. Görev ekranı tam ekran iznine göre açılır veya alarm bildiriminden açılabilir. Kamera, görev ekranında başlatılır. [Main.java](src/Main.java) Android ile WebView arasındaki bağlantıyı sağlar.
+
+### Alarm özellikleri
+
+- Birden fazla alarm, saat ve gün seçimi, tek seferlik veya haftalık tekrar, etkinleştirme, düzenleme ve silme.
+- Alarm başına bir egzersiz ya da rastgele seçim, 1–20 tekrar, büyütülebilir animasyon, canlı iskelet ve hareket maskesi.
+- Uygulama melodisi, Android alarm sesleri veya seçilen ses dosyası. Dosya kopyalama sınırı 50 MiB, dinleme önizlemesi en fazla 8 saniyedir.
+- Aynı zamana denk gelen görevlerin sırayla işlenmesi, bildirimden ve görev ekranından acil durdurma, hizmette 10 dakikalık otomatik durdurma zamanlayıcısı.
+- Denemeler dâhil son 10 tamamlanan görevin yerel kaydı. Ana ekranda son 4 kayıt gösterilir.
+
+### Telefona kurulum ve panel bağlantısı
+
+1. Android 9 veya üzeri bir cihaz ve güncel Android System WebView kullanın. Hazır APK ayrı sağlandıysa telefona aktarın. Kaynaktan üretmek için aşağıdaki derleme adımlarını izleyin.
+2. **Alarm ekle** ile saati, günleri, müziği, hareketi ve tekrar sayısını seçin. **Kaydet** düğmesine basın. İstenen kamera, bildirim ve kesin alarm izinlerinin ardından gerekirse tekrar kaydedin.
+3. Varsa **Tam ekran izni** ayarını ve cihazın alarm ses düzeyini kontrol edin. İki dakika sonrası için bir kez çalan bir alarm kurup ekranı kilitleyin. Görev otomatik açılmazsa bildirime dokunun. Cihaz kilidinin açılması gerekebilir.
+4. İlk denemede hem tam hareketi hem **Acil durdur** seçeneğini ayrı ayrı sınayın. Cihaz üzerinde doğrulamadan bu prototipi tek uyandırma aracınız olarak kullanmayın.
+
+**İsteğe bağlı eşleştirme.** Bilgisayar ve telefonu aynı güvenilir özel Wi-Fi ağına bağlayın. Telefonda **Dizüstü** bölümüne paneldeki IPv4 adresini ve altı haneli kodu girin. Kod her sunucu açılışında değişir. Telefonda görev başlatın. Sunucu TCP 8765 üzerinde dinler. Misafir ağı, cihaz izolasyonu veya güvenlik duvarı bağlantıyı engelleyebilir. 127.0.0.1 telefon için bilgisayar adresi değildir.
+
+QR kod, yalnızca `build/WakeFit.apk` veya proje kökünde `WakeFit.apk` varsa APK indirmek için gösterilir. Derleme klasöründeki dosya önceliklidir. APK olmadan da webcam denemesi kullanılabilir.
+
+### Windows'ta APK derleme
+
+[build.py](build.py) doğrudan Android SDK araçlarını çağırır. JDK 17, SDK Platform 35 ve Build Tools 35.0.0 kurulmuş olmalıdır. Aşağıdaki örnek yolları kendi kurulumunuza uyarlayın.
+
+```powershell
+$env:JAVA_HOME = "C:\Java\jdk-17"
+$env:ANDROID_JAR = "$env:LOCALAPPDATA\Android\Sdk\platforms\android-35\android.jar"
+$env:BUILD_TOOLS = "$env:LOCALAPPDATA\Android\Sdk\build-tools\35.0.0"
+python build.py
+```
+
+Varsayılan çıktı `build/WakeFit.apk` olur. Betik melodiyi üretir, kaynakları paketler, Java kodunu derler, DEX'e çevirir, hizalar ve APK'yı imzalayıp doğrular. İlk derlemede yerel anahtar ve parolası oluşturulur. Bunları gizli tutun. Farklı anahtarla imzalanan paket, mevcut kurulumun üzerine doğrudan güncelleme olarak yüklenemez.
+
+### Takvim testi
+
+JDK 17 kurulu ve Java komutları erişilebilirken proje kökünden çalıştırın.
+
+```powershell
+javac -d test-out src/Plan.java tests/PlanTest.java
+java -cp test-out PlanTest
+```
+
+[PlanTest.java](tests/PlanTest.java), 128 gün maskesi, yedi başlangıç günü ve üç saat seçeneğini sınar. Başarı çıktısı `2688 OK` olur. Bu kontrol, işletim sisteminin kilit ekranında alarmı çalıştırdığını kanıtlamaz.
+
+## Klasör yapısı
+
+```text
+WakeFit/
+├── README.md
+├── AndroidManifest.xml        Android bileşenleri ve izinleri
+├── src/                       Main, Bell, Plan, Ring ve Sounds
+├── res/drawable/logo.xml      Android simgesi
+├── assets/
+│   ├── index.html, style.css  Ortak kullanıcı arayüzü
+│   ├── app.mjs                Kamera, çıkarım ve görev yönetimi
+│   ├── engine.mjs             Piksel farkı, açı ve sayaç
+│   ├── coach.mjs              Hareket animasyonları
+│   ├── vision_bundle.mjs      MediaPipe Tasks Vision
+│   ├── wasm/                  SIMD ve alternatif çalışma dosyaları
+│   ├── pose.task              Yerel poz modeli
+│   └── wake.wav               Varsayılan melodi
+├── desktop/                   Python sunucusu ve panel.html
+├── tests/                     Sayaç, OpenCV ve takvim testleri
+├── docs/                      Örnek ekranlar ve doğrulama notları
+├── Başlat.cmd                 Windows panel başlatıcısı
+├── requirements.txt           Python bağımlılıkları
+├── build.py                   Android derleme betiği
+└── LICENSE-Apache.txt         Üçüncü taraf lisans metni
+```
+
+## Doğrulama ve gizlilik
+
+[Doğrulama notları](docs/DOGRULAMA.md) test ortamını, sonuçları ve fiziksel cihazda tekrarlanacak kontrolleri listeler. Sentetik testlerden gerçek kullanıcı doğruluk yüzdesi çıkarılamaz. Kamera açısı, düşük ışık, örtülme, ortam hareketi ve farklı vücut oranları sonucu etkileyebilir. Kare farkı tüm sahneyi kapsar. Kayıttan video oynatmayı güvenilir biçimde ayırt etmez. Sistem tıbbi hareket değerlendirmesi yapmaz.
+
+**Gizlilik.** Ham kamera videosu panel sunucusuna gönderilmez. Eşleştirme açıksa 2B eklem noktaları, görünürlükler, ikili maske, görüntü oranı ve görev bilgileri şifrelenmemiş HTTP üzerinden aktarılır. Bu veriler vücut hareketi hakkında bilgi taşır. Özel ağ kullanın ve işiniz bitince bağlantıyı kaldırın. Seçilen müzik ve geçmiş cihazda tutulur.
